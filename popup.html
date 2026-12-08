@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>X Media Downloader</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand__mark">X</span>
+          <div>
+            <h1>Media</h1>
+            <p>GIF / 短视频下载器</p>
+          </div>
+        </div>
+        <button class="icon-button" id="settingsToggle" type="button" aria-label="打开设置" aria-expanded="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 6.75A3.25 3.25 0 1 0 10 13.25 3.25 3.25 0 0 0 10 6.75Zm7.3 4.95v-3.4l-1.82-.3a5.8 5.8 0 0 0-.68-1.62l1.06-1.5-2.4-2.4-1.5 1.06a5.8 5.8 0 0 0-1.62-.68L10 1h-3.4l-.3 1.82a5.8 5.8 0 0 0-1.62.68l-1.5-1.06-2.4 2.4 1.06 1.5a5.8 5.8 0 0 0-.68 1.62L0 8.3v3.4l1.82.3c.14.58.37 1.12.68 1.62l-1.06 1.5 2.4 2.4 1.5-1.06c.5.3 1.04.54 1.62.68l.3 1.82h3.4l.3-1.82a5.8 5.8 0 0 0 1.62-.68l1.5 1.06 2.4-2.4-1.06-1.5c.3-.5.54-1.04.68-1.62l1.82-.3Z" transform="translate(1.5 1.5) scale(.74)"/>
+          </svg>
+        </button>
+      </header>
+
+      <form class="source-card" id="sourceForm" aria-labelledby="sourceTitle">
+        <div class="source-card__head">
+          <div>
+            <p class="eyebrow">当前来源</p>
+            <h2 id="sourceTitle">读取当前 X 帖子</h2>
+          </div>
+          <span class="status-dot" id="sourceStatus" aria-label="正在读取"></span>
+        </div>
+        <div class="source-row">
+          <input id="postUrl" type="url" autocomplete="off" spellcheck="false" placeholder="粘贴 X 帖子链接" aria-label="X 帖子链接">
+          <button class="button button--primary" id="sourceSubmit" type="submit">解析</button>
+        </div>
+        <button class="text-button" id="useCurrent" type="button">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.57-3.7l-1.32 1.32H14V2.25l-1.36 1.36A7 7 0 1 0 15 8"/></svg>
+          使用当前标签页
+        </button>
+      </form>
+
+      <section class="result-section" aria-live="polite" aria-busy="true" id="resultSection">
+        <div class="loading-state" id="loadingState">
+          <div class="skeleton skeleton--preview"></div>
+          <div class="loading-copy">
+            <div class="skeleton skeleton--title"></div>
+            <div class="skeleton skeleton--meta"></div>
+          </div>
+        </div>
+
+        <article class="post-card" id="postCard" hidden>
+          <div class="preview">
+            <img id="poster" alt="帖子媒体预览">
+            <span class="media-badge" id="mediaBadge">VIDEO</span>
+            <span class="duration-badge" id="durationBadge"></span>
+          </div>
+          <div class="post-copy">
+            <div class="post-copy__head">
+              <div class="avatar" id="avatar" aria-hidden="true"></div>
+              <div class="post-author">
+                <strong id="displayName"></strong>
+                <span id="username"></span>
+              </div>
+              <span class="quality-badge" id="qualityBadge"></span>
+            </div>
+            <p id="postText"></p>
+            <div class="media-list" id="mediaList"></div>
+            <button class="button button--primary button--block" id="downloadAll" type="button">
+              <span>下载最高画质</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-3-3 3 3 3-3M3 13.5h10"/></svg>
+            </button>
+          </div>
+        </article>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-state__art" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <h2>还没有解析帖子</h2>
+          <p>打开一条带 GIF 或短视频的 X 帖子，然后点击上方按钮。</p>
+        </div>
+
+        <div class="error-state" id="errorState" hidden>
+          <span class="error-state__mark" aria-hidden="true">!</span>
+          <div>
+            <h2>暂时无法读取</h2>
+            <p id="errorMessage"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-tools">
+        <button id="scanPage" type="button">
+          <span class="page-tools__icon" aria-hidden="true"></span>
+          扫描当前页面媒体
+        </button>
+        <span id="scanCount"></span>
+      </section>
+
+      <section class="settings-panel" id="settingsPanel" hidden>
+        <div class="settings-head">
+          <h2>下载设置</h2>
+          <button class="text-button text-button--muted" id="resetSettings" type="button">恢复默认</button>
+        </div>
+        <label class="setting-row">
+          <span>
+            <strong>最高画质</strong>
+            <small>自动选择帖子中最高分辨率 MP4</small>
+          </span>
+          <input type="checkbox" id="bestQuality" checked>
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+        <label class="setting-row">
+          <span>
+            <strong>页面内下载按钮</strong>
+            <small>在 X 帖子媒体右上角显示按钮</small>
+          </span>
+          <input type="checkbox" id="showPageButton" checked>
+          <span class="toggle" aria-hidden="true"></span>
+        </label>
+        <label class="setting-row setting-row--field">
+          <span>
+            <strong>最大分辨率</strong>
+            <small>关闭“最高画质”时生效</small>
+          </span>
+          <select id="maxQuality" aria-label="最大分辨率">
+            <option value="480">480p</option>
+            <option value="720" selected>720p</option>
+            <option value="1080">1080p</option>
+          </select>
+        </label>
+      </section>
+
+      <footer class="footer">
+        <span id="downloadStatus">本地处理，不上传媒体</span>
+        <button id="openX" type="button">打开 X</button>
+      </footer>
+    </main>
+    <script src="shared.js"></script>
+    <script src="gif-converter.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

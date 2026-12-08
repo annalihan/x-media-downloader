@@ -1,0 +1,150 @@
+.xmd-media-host {
+  position: relative !important;
+}
+
+.xmd-post-download {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  z-index: 30 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 8px !important;
+  background: rgba(7, 8, 10, 0.88) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.24) !important;
+  font: 500 13px/1 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  letter-spacing: 0.1px !important;
+  cursor: pointer !important;
+  opacity: 0 !important;
+  transform: translateY(-2px) !important;
+  transition: opacity 140ms ease, transform 140ms ease, background 140ms ease !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+.xmd-post-download[hidden] {
+  display: none !important;
+}
+
+.xmd-media-host:hover > .xmd-post-download,
+.xmd-post-download:focus-visible,
+.xmd-post-download--busy {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+.xmd-post-download:hover {
+  background: rgba(20, 22, 25, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+}
+
+.xmd-post-download:focus-visible {
+  outline: 2px solid #57c1ff !important;
+  outline-offset: 2px !important;
+}
+
+.xmd-post-download--busy {
+  cursor: wait !important;
+}
+
+.xmd-post-download__icon {
+  position: relative !important;
+  display: block !important;
+  width: 13px !important;
+  height: 13px !important;
+  border: 1.5px solid currentColor !important;
+  border-radius: 2px !important;
+}
+
+.xmd-post-download__icon::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 50% !important;
+  top: -4px !important;
+  width: 1.5px !important;
+  height: 8px !important;
+  background: currentColor !important;
+  transform: translateX(-50%) !important;
+}
+
+.xmd-post-download__icon::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 50% !important;
+  top: 2px !important;
+  width: 5px !important;
+  height: 5px !important;
+  border-right: 1.5px solid currentColor !important;
+  border-bottom: 1.5px solid currentColor !important;
+  transform: translateX(-50%) rotate(45deg) !important;
+}
+
+.xmd-post-download--busy .xmd-post-download__icon {
+  border-width: 0 !important;
+  border-top: 1.5px solid currentColor !important;
+  border-right: 1.5px solid currentColor !important;
+  border-radius: 50% !important;
+  animation: xmd-spin 0.75s linear infinite !important;
+}
+
+.xmd-post-download--busy .xmd-post-download__icon::before,
+.xmd-post-download--busy .xmd-post-download__icon::after {
+  display: none !important;
+}
+
+.xmd-toast {
+  position: fixed !important;
+  right: 24px !important;
+  bottom: 24px !important;
+  z-index: 2147483647 !important;
+  max-width: min(360px, calc(100vw - 32px)) !important;
+  padding: 11px 14px !important;
+  border: 1px solid #2a2c2e !important;
+  border-radius: 8px !important;
+  background: #0d0d0d !important;
+  color: #f4f4f6 !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.32) !important;
+  font: 500 13px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(8px) !important;
+  transition: opacity 160ms ease, transform 160ms ease !important;
+}
+
+.xmd-toast--visible {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+.xmd-toast[data-tone="error"] {
+  border-color: rgba(255, 97, 97, 0.4) !important;
+}
+
+.xmd-toast[data-tone="success"] {
+  border-color: rgba(89, 212, 153, 0.4) !important;
+}
+
+@keyframes xmd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (hover: none) {
+  .xmd-post-download {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmd-post-download,
+  .xmd-toast {
+    transition: none !important;
+  }
+}
